@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Wishlist;
 use Darryldecode\Cart\Facades\CartFacade as Cart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
@@ -79,5 +81,24 @@ class CartController extends Controller
             'subTotal' => (float) Cart::getSubTotal(),
             'total' => (float) Cart::getTotal(),
         ]);
+    }
+
+    public function addToWishList(Request $request, $product_id)
+    {
+        if (Auth::check()) {
+            $user_id = Auth::id();
+            $exists = Wishlist::where('user_id', $user_id)->where('product_id', $product_id)->exists();
+            if ($exists) {
+                return response()->json(['status' => 'error', 'message' => 'Already in your wishlist.']);
+            }
+            Wishlist::create([
+                'user_id' => $user_id,
+                'product_id' => $product_id,
+            ]);
+
+            return response()->json(['status' => 'success', 'message' => 'Added to your wishlist!']);
+        } else {
+            return response()->json(['status' => 'error', 'message' => 'You need to login first!']);
+        }
     }
 }

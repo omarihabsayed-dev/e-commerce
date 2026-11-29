@@ -146,8 +146,8 @@ Route::controller(IndexController::class)->group(function (): void {
 
 Route::controller(CartController::class)->group(function (): void {
     Route::post('/cart/data/store/{id}', 'store')->name('cart.store');
+    Route::post('/add-to-wishlist/{product_id}', 'addToWishList')->name('wishlist.store');
     Route::get('/product/mini/cart', 'miniCart')->name('cart.add');
     Route::delete('/cart/remove/{rowId}', 'destroy')->name('cart.remove');
 });
-
 require __DIR__.'/auth.php';

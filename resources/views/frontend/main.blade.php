@@ -329,6 +329,41 @@
             });
         });
     </script>
+
+    <script type="text/javascript">
+        function addToWishList(product_id) {
+            $.ajax({
+                type: "POST",
+                dataType: "JSON",
+                url: "/add-to-wishlist/" + product_id,
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (data) {
+                    if (data.status === 'success') {
+                        var toast = Swal.mixin({
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            timerProgressBar: true,
+                        });
+                        toast.fire({ icon: 'success', title: data.message });
+                    }
+                    else {
+                        var toast = Swal.mixin({
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 3000,
+                        });
+                        toast.fire({ icon: 'error', title: data.message });
+                    }
+                }
+            });
+        }
+    </script>
+
 </body>
 
 </html>
