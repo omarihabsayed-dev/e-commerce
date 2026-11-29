@@ -11,6 +11,7 @@ use App\Http\Controllers\Backend\SubSubCategoryController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\IndexController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\User\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/dashboard', function () {
@@ -149,5 +150,13 @@ Route::controller(CartController::class)->group(function (): void {
     Route::post('/add-to-wishlist/{product_id}', 'addToWishList')->name('wishlist.store');
     Route::get('/product/mini/cart', 'miniCart')->name('cart.add');
     Route::delete('/cart/remove/{rowId}', 'destroy')->name('cart.remove');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::controller(WishlistController::class)->group(function (): void {
+        Route::get('/wishlist', 'index')->name('wishlist');
+        Route::get('/get-wishlist-products', 'getWishlistProducts')->name('wishlistProducts');
+        Route::delete('/remove-from-wishlist/{productId}', 'removeWishlistProduct')->name('removeWishlistProduct');
+    });
 });
 require __DIR__.'/auth.php';

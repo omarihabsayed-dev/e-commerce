@@ -364,6 +364,99 @@
         }
     </script>
 
+    <script type="text/javascript">
+        function wishlist() {
+            $.ajax({
+                type: 'GET',
+                url: '/get-wishlist-products',
+                dataType: 'JSON',
+                success: function (response) {
+                    var wishlistHtml = "";
+                    var fallbackImage = "{{ asset('frontend/assets/images/cart.jpg') }}";
+                    var storageUrl = "{{ asset('storage') }}";
+
+                    $.each(response, function (key, value) {
+                        var product = value.product;
+                        if (!product) return;
+
+                        var productUrl = product.slug ? '/product/' + product.slug : '#';
+                        var imageUrl = product.thumbnail
+                            ? (product.thumbnail.startsWith('http') ? product.thumbnail : storageUrl + '/' + product.thumbnail)
+                            : fallbackImage;
+
+                        var displayPrice = product.discount_price > 0 ? product.discount_price : product.price;
+                        var oldPrice = product.discount_price > 0 ? `<span>$${Number(product.price).toFixed(2)}</span>` : '';
+
+                        wishlistHtml += `<tr>
+                                <td class="col-md-2">
+                                    <img src="${imageUrl}" alt="${product.name}" style="max-width: 80px;">
+                                </td>
+                                <td class="col-md-7">
+                                    <div class="product-name">
+                                        <a href="${productUrl}">${product.name}</a>
+                                    </div>
+                                    <div class="price">
+                                        $${Number(displayPrice).toFixed(2)}
+                                        ${oldPrice}
+                                    </div>
+                                </td>
+                                <td class="col-md-2">
+                                    <button type="button" class="btn btn-primary btn-sm" 
+                                            data-toggle="modal" 
+                                            data-target="#exampleModal" 
+                                            id="${product.id}" 
+                                            onclick="productView(this.id)">
+                                        <i class="fa fa-shopping-cart"></i> Add to cart
+                                    </button>
+                                </td>
+                                <td class="col-md-1 close-btn text-center">
+                                    <button type="button" id="${product.id}" class="btn btn-primary btn-sm" onclick="wishlistRemove(this.id)" data-product-id="${product.id}">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                </td>
+                        </tr>`;
+                    });
+
+                    if (wishlistHtml === "") {
+                        wishlistHtml = '<tr><td colspan="4" class="text-center m-t-10 m-b-10">Your wishlist is empty.</td></tr>';
+                    }
+
+                    $('#wishlist').html(wishlistHtml);
+                },
+                error: function (xhr) {
+                    console.error('Wishlist request failed', xhr);
+                }
+            })
+        }
+
+        wishlist();
+
+        function wishlistRemove(productId) {
+            $.ajax({
+                type: 'DELETE',
+                url: '/remove-from-wishlist/' + productId,
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (response) {
+                    wishlist();
+
+                    var toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true,
+                    });
+                    toast.fire({ icon: 'success', title: response.message });
+                },
+                error: function (xhr) {
+                    console.error('Remove failed', xhr);
+                }
+            });
+        }
+    </script>
+
 </body>
 
 </html>
