@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Wishlist;
+use DarrylDecode\Cart\Facades\CartFacade;
 use Darryldecode\Cart\Facades\CartFacade as Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -100,5 +101,22 @@ class CartController extends Controller
         } else {
             return response()->json(['status' => 'error', 'message' => 'You need to login first!']);
         }
+    }
+
+    public function updateCartQuantity(Request $request, $rowId)
+    {
+        Cart::update($rowId, [
+            'quantity' => [
+                'relative' => false,
+                'value' => $request->quantity,
+            ],
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Quantity updated.',
+            'totalQuantity' => CartFacade::getTotalQuantity(),
+            'subTotal' => (float) CartFacade::getSubTotal(),
+        ]);
     }
 }

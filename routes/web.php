@@ -11,6 +11,7 @@ use App\Http\Controllers\Backend\SubSubCategoryController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\IndexController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\User\CartPageController;
 use App\Http\Controllers\User\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -150,13 +151,21 @@ Route::controller(CartController::class)->group(function (): void {
     Route::post('/add-to-wishlist/{product_id}', 'addToWishList')->name('wishlist.store');
     Route::get('/product/mini/cart', 'miniCart')->name('cart.add');
     Route::delete('/cart/remove/{rowId}', 'destroy')->name('cart.remove');
+    Route::patch('/cart/update/{rowId}', 'updateCartQuantity')->name('cart.update');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->group(function (): void {
     Route::controller(WishlistController::class)->group(function (): void {
         Route::get('/wishlist', 'index')->name('wishlist');
         Route::get('/get-wishlist-products', 'getWishlistProducts')->name('wishlistProducts');
         Route::delete('/remove-from-wishlist/{productId}', 'removeWishlistProduct')->name('removeWishlistProduct');
     });
+});
+
+Route::controller(CartPageController::class)->group(function (): void {
+    Route::get('/cart', 'index')->name('cart');
+    Route::get('/get-cart-products', 'getCartProducts')->name('cartProducts');
+    Route::delete('/remove-from-cart/{rowId}', 'removeCartProduct')->name('removeCartProduct');
+
 });
 require __DIR__.'/auth.php';

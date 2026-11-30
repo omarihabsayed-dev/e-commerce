@@ -456,6 +456,165 @@
             });
         }
     </script>
+    <!-- Load Cart -->
+    <script type="text/javascript">
+        function cart() {
+            $.ajax({
+                type: 'GET',
+                url: '/get-cart-products',
+                dataType: 'JSON',
+                success: function (response) {
+                    var cartHtml = "";
+                    var fallbackImage = "{{ asset('frontend/assets/images/cart.jpg') }}";
+                    var storageUrl = "{{ asset('storage') }}";
+
+                    $.each(response.items, function (key, value) {
+                        var productUrl = value.slug ? '/product/' + value.slug : '#';
+                        var imageUrl = value.image
+                            ? (value.image.startsWith('http') ? value.image : storageUrl + '/' + value.image)
+                            : fallbackImage;
+
+                        var colorText = value.color && !value.color.includes('Select') ? value.color : '-';
+                        var sizeText = value.size && !value.size.includes('Select') ? value.size : '-';
+
+                        cartHtml += `<tr data-row-id="${value.rowId}">
+                        <td class="cart-romove item">
+                            <img src="${imageUrl}" alt="${value.name}" style="max-width: 60px;">
+                        </td>
+                        <td class="cart-description item">
+                            <div class="product-name">
+                                <a href="${productUrl}">${value.name}</a>
+                            </div>
+                        </td>
+                        <td class="cart-product-name item">
+                            ${colorText}
+                        </td>
+                        <td class="cart-edit item">
+                            ${sizeText}
+                        </td>
+                        <td class="cart-qty item">
+                            <div class="input-group" style="width: 120px;">
+                                <span class="input-group-btn">
+                                    <button type="button" class="btn btn-danger btn-sm qty-minus" 
+                                            data-row-id="${value.rowId}" 
+                                            ${value.quantity <= 1 ? 'disabled' : ''}>
+                                        <i class="fa fa-minus"></i>
+                                    </button>
+                                </span>
+                                <input type="number" class="form-control cart-qty-input text-center" 
+                                    data-row-id="${value.rowId}" 
+                                    value="${value.quantity}" min="1">
+                                <span class="input-group-btn">
+                                    <button type="button" class="btn btn-success btn-sm qty-plus" data-row-id="${value.rowId}">
+                                        <i class="fa fa-plus"></i>
+                                    </button>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="cart-sub-total item">
+                            $${Number(value.lineTotal).toFixed(2)}
+                        </td>
+                        <td class="cart-total last-item text-center">
+                            <button type="button" class="btn btn-primary btn-sm remove-from-cart" 
+                                    data-row-id="${value.rowId}" onclick="cartRemove('${value.rowId}')">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                    });
+
+                    if (cartHtml === "") {
+                        cartHtml = '<tr><td colspan="7" class="text-center m-t-10 m-b-10">Your cart is empty.</td></tr>';
+                    }
+
+                    $('#cartPage').html(cartHtml);
+
+                    $('#cart-total').text(Number(response.total).toFixed(2));
+                    $('#cart-subtotal').text('$' + Number(response.subTotal).toFixed(2));
+                },
+                error: function (xhr) {
+                    console.error('Cart request failed', xhr);
+                }
+            })
+        }
+
+        cart();
+
+        function cartRemove(productId) {
+            $.ajax({
+                type: 'DELETE',
+                url: '/remove-from-cart/' + productId,
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (response) {
+                    cart();
+
+                    var toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true,
+                    });
+                    toast.fire({ icon: 'success', title: response.message });
+                },
+                error: function (xhr) {
+                    console.error('Remove failed', xhr);
+                }
+            });
+        }
+
+        $(document).on('change', '.cart-qty-input', function () {
+            var rowId = $(this).data('row-id');
+            var qty = $(this).val();
+            updateCartQuantity(rowId, qty);
+        });
+
+        $(document).on('click', '.qty-plus', function () {
+            var rowId = $(this).data('row-id');
+            var input = $(this).closest('.input-group').find('.cart-qty-input');
+            var qty = parseInt(input.val()) + 1;
+            input.val(qty);
+            updateCartQuantity(rowId, qty);
+        });
+
+        $(document).on('click', '.qty-minus', function () {
+            var rowId = $(this).data('row-id');
+            var input = $(this).closest('.input-group').find('.cart-qty-input');
+            var qty = parseInt(input.val()) - 1;
+            if (qty < 1) qty = 1;
+            input.val(qty);
+            updateCartQuantity(rowId, qty);
+        });
+
+        function updateCartQuantity(rowId, qty) {
+            $.ajax({
+                type: 'PATCH',
+                url: '/cart/update/' + rowId,
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    quantity: qty
+                },
+                success: function (response) {
+                    cart();
+                    if (typeof miniCart === "function") miniCart();
+
+                    var toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 1500,
+                    });
+                    toast.fire({ icon: 'success', title: 'Quantity updated' });
+                },
+                error: function (xhr) {
+                    console.error('Update failed', xhr);
+                }
+            });
+        }
+    </script>
+    <!-- End Load Cart -->
 
 </body>
 
