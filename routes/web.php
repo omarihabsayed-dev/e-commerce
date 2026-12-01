@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Backend\AdminProfileController;
 use App\Http\Controllers\Backend\BrandController;
 use App\Http\Controllers\Backend\CategoryController;
+use App\Http\Controllers\Backend\CouponController;
 use App\Http\Controllers\Backend\ProductController;
 use App\Http\Controllers\Backend\SliderController;
 use App\Http\Controllers\Backend\SubCategoryController;
@@ -117,6 +118,18 @@ Route::controller(SliderController::class)
         Route::patch('/{slider}/toggle-status', 'toggleStatus')->name('toggle-status');
         Route::delete('/{slider}', 'destroy')->name('destroy');
 
+    });
+
+Route::controller(CouponController::class)
+    ->prefix('admin/coupons')
+    ->name('admin.coupons.')
+    ->middleware('admin.active')
+    ->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{coupon}/edit', 'edit')->name('edit');
+        Route::patch('/{coupon}', 'update')->name('update');
+        Route::delete('/{coupon}', 'destroy')->name('destroy');
     });
 
 Route::controller(AdminProfileController::class)
