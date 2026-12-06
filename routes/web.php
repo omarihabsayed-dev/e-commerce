@@ -6,6 +6,7 @@ use App\Http\Controllers\Backend\BrandController;
 use App\Http\Controllers\Backend\CategoryController;
 use App\Http\Controllers\Backend\CouponController;
 use App\Http\Controllers\Backend\ProductController;
+use App\Http\Controllers\Backend\ShippingController;
 use App\Http\Controllers\Backend\SliderController;
 use App\Http\Controllers\Backend\SubCategoryController;
 use App\Http\Controllers\Backend\SubSubCategoryController;
@@ -131,7 +132,27 @@ Route::controller(CouponController::class)
         Route::patch('/{coupon}', 'update')->name('update');
         Route::delete('/{coupon}', 'destroy')->name('destroy');
     });
-
+Route::controller(ShippingController::class)
+    ->prefix('admin/shipping')
+    ->name('admin.shipping.')
+    ->middleware('admin.active')
+    ->group(function (): void {
+        Route::get('/divisions', 'divisionsIndex')->name('divisions.index');
+        Route::post('/divisions', 'divisionsStore')->name('divisions.store');
+        Route::get('/divisions/{division}/edit', 'divisionsEdit')->name('divisions.edit');
+        Route::patch('/divisions/{division}', 'divisionsUpdate')->name('divisions.update');
+        Route::delete('/divisions/{division}', 'divisionsDestroy')->name('divisions.destroy');
+        Route::get('/districts', 'districtsIndex')->name('districts.index');
+        Route::post('/districts', 'districtsStore')->name('districts.store');
+        Route::get('/districts/{district}/edit', 'districtsEdit')->name('districts.edit');
+        Route::patch('/districts/{district}', 'districtsUpdate')->name('districts.update');
+        Route::delete('/districts/{district}', 'districtsDestroy')->name('districts.destroy');
+        Route::get('/states', 'statesIndex')->name('states.index');
+        Route::post('/states', 'statesStore')->name('states.store');
+        Route::get('/states/{state}/edit', 'statesEdit')->name('states.edit');
+        Route::patch('/states/{state}', 'statesUpdate')->name('states.update');
+        Route::delete('/states/{state}', 'statesDestroy')->name('states.destroy');
+    });
 Route::controller(AdminProfileController::class)
     ->prefix('admin/profile')
     ->name('admin.profile.')

@@ -103,6 +103,27 @@
                 </ul>
             </li>
 
+            <li class="treeview {{ request()->routeIs('admin.shipping*') ? 'active' : '' }}">
+                <a href="#">
+                    <i data-feather="file"></i>
+                    <span>Shipping</span>
+                    <span class="pull-right-container">
+                        <i class="fa fa-angle-right pull-right"></i>
+                    </span>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="{{ request()->routeIs('admin.shipping.divisions.index') ? 'active' : '' }}"><a
+                            href="{{ route('admin.shipping.divisions.index') }}"><i class="ti-more"></i>Manage
+                            Divisions</a></li>
+                    <li class="{{ request()->routeIs('admin.shipping.districts.index') ? 'active' : '' }}"><a
+                            href="{{ route('admin.shipping.districts.index') }}"><i class="ti-more"></i>Manage
+                            Districts</a></li>
+                    <li class="{{ request()->routeIs('admin.shipping.states.index') ? 'active' : '' }}"><a
+                            href="{{ route('admin.shipping.states.index') }}"><i class="ti-more"></i>Manage
+                            States</a></li>
+                </ul>
+            </li>
+
             <li class="header nav-small-cap">User Interface</li>
 
             <li class="treeview">
