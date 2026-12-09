@@ -186,6 +186,8 @@ Route::controller(CartController::class)->group(function (): void {
     Route::get('/product/mini/cart', 'miniCart')->name('cart.add');
     Route::delete('/cart/remove/{rowId}', 'destroy')->name('cart.remove');
     Route::patch('/cart/update/{rowId}', 'updateCartQuantity')->name('cart.update');
+    Route::post('/coupon-apply', 'applyCoupon')->name('coupon.apply');
+    Route::delete('/coupon-remove', 'removeCoupon')->name('coupon.remove');
 });
 
 Route::middleware('auth')->group(function (): void {

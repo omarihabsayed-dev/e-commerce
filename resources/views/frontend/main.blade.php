@@ -549,6 +549,34 @@
                 },
                 success: function (response) {
                     cart();
+                    if (typeof miniCart === "function") miniCart();
+
+                    $('#subtotal-display').text('$' + response.subTotal.toFixed(2));
+                    $('#total-display').text('$' + response.total.toFixed(2));
+
+                    if (response.isEmpty) {
+                        $('#discount-row').hide();
+
+                        var newFormHtml = `
+                    <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                        <input type="text" name="code" id="coupon_code"
+                            class="form-control unicase-form-control text-input"
+                            placeholder="Your Coupon.." value="">
+                    </div>
+                    <button type="button" class="btn-upper btn btn-primary" style="margin: 0; white-space: nowrap;"
+                        onclick="applyCoupon()">
+                        APPLY
+                    </button>
+                `;
+
+                        $('#coupon-form').html(newFormHtml);
+
+                    } else if (response.discount > 0) {
+                        $('#discount-row').show();
+                        $('#discount-display').text('-$' + response.discount.toFixed(2));
+                    } else {
+                        $('#discount-row').hide();
+                    }
 
                     var toast = Swal.mixin({
                         toast: true,
@@ -600,6 +628,15 @@
                     cart();
                     if (typeof miniCart === "function") miniCart();
 
+                    if (response.status === 'success') {
+                        $('#subtotal-display').text('$' + response.subTotal.toFixed(2));
+                        $('#total-display').text('$' + response.total.toFixed(2));
+
+                        if (response.discount > 0) {
+                            $('#discount-display').text('-$' + response.discount.toFixed(2));
+                        }
+                    }
+
                     var toast = Swal.mixin({
                         toast: true,
                         position: 'top-end',
@@ -615,6 +652,90 @@
         }
     </script>
     <!-- End Load Cart -->
+
+    <script type="text/javascript">
+        function applyCoupon() {
+            var couponCode = $('#coupon_code').val();
+            if (!couponCode) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Please enter a coupon code.',
+                });
+                return;
+            }
+
+            $.ajax({
+                type: 'POST',
+                url: '{{ route("coupon.apply") }}',
+                dataType: 'JSON',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    code: couponCode
+                },
+                success: function (response) {
+                    if (response.status === 'success') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.message,
+                        });
+                    }
+                },
+                error: function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: xhr.responseJSON?.message || 'An error occurred while applying the coupon.',
+                    });
+                }
+            });
+        }
+
+        function removeCoupon() {
+            $.ajax({
+                type: 'DELETE',
+                url: '{{ route("coupon.remove") }}',
+                dataType: 'JSON',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    code: ''
+                },
+                success: function (response) {
+                    if (response.status === 'success') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.message,
+                        });
+                    }
+                },
+                error: function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: xhr.responseJSON?.message || 'An error occurred while removing the coupon.',
+                    });
+                }
+            });
+        }
+    </script>
 
 </body>
 

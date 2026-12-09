@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\Wishlist;
-use DarrylDecode\Cart\Facades\CartFacade;
 use Darryldecode\Cart\Facades\CartFacade as Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -112,11 +112,56 @@ class CartController extends Controller
             ],
         ]);
 
+        $subtotal = (float) Cart::getSubTotal();
+        $couponPercentage = session('coupon_percentage', 0);
+        $discount = ($subtotal * $couponPercentage) / 100;
+        $total = $subtotal - $discount;
+
         return response()->json([
             'status' => 'success',
-            'message' => 'Quantity updated.',
-            'totalQuantity' => CartFacade::getTotalQuantity(),
-            'subTotal' => (float) CartFacade::getSubTotal(),
+            'subTotal' => $subtotal,
+            'discount' => $discount,
+            'total' => $total,
+        ]);
+    }
+
+    public function applyCoupon(Request $request)
+    {
+        $couponCode = $request->input('code');
+        $coupon = Coupon::where('code', $couponCode)->first();
+
+        if (! $coupon) {
+            return response()->json(['status' => 'error', 'message' => 'Invalid coupon code.']);
+        }
+
+        if (! $coupon->is_active || $coupon->expires_at < now()) {
+            return response()->json(['status' => 'error', 'message' => 'This coupon is not valid.']);
+        }
+
+        $subTotal = Cart::getSubTotal();
+        $discountAmount = ($subTotal * $coupon->discount) / 100;
+
+        session([
+            'coupon_code' => $couponCode,
+            'coupon_percentage' => $coupon->discount,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Coupon applied successfully.',
+            'discountAmount' => $discountAmount,
+            'newSubTotal' => Cart::getSubTotal() - $discountAmount,
+        ]);
+    }
+
+    public function removeCoupon()
+    {
+        session()->forget(['coupon_code', 'coupon_percentage', 'coupon_discount']);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Coupon removed successfully.',
+            'newSubTotal' => Cart::getSubTotal(),
         ]);
     }
 }

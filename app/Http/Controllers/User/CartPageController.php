@@ -9,12 +9,28 @@ class CartPageController extends Controller
 {
     public function index()
     {
-        return view('frontend.wishlist.view_cart');
+        $subtotal = Cart::getSubTotal();
+
+        $couponPercentage = session('coupon_percentage', 0);
+
+        if (Cart::isEmpty()) {
+            $subtotal = 0;
+            $couponPercentage = 0;
+            $discount = 0;
+            $total = 0;
+
+            session()->forget(['coupon_code', 'coupon_percentage', 'coupon_discount']);
+        } else {
+            $discount = ($subtotal * $couponPercentage) / 100;
+            $total = $subtotal - $discount;
+        }
+
+        return view('frontend.wishlist.view_cart', compact('subtotal', 'total', 'discount'));
     }
 
     public function getCartProducts()
     {
-        $items = Cart::getContent()->map(function ($item) {
+        $items = Cart::getContent()->sortBy('name')->map(function ($item) {
             return [
                 'rowId' => $item->id,
                 'product_id' => $item->attributes->product_id ?? $item->id,
@@ -42,12 +58,22 @@ class CartPageController extends Controller
     {
         Cart::remove($rowId);
 
+        $isEmpty = Cart::isEmpty();
+        if ($isEmpty) {
+            session()->forget(['coupon_code', 'coupon_percentage', 'coupon_discount']);
+        }
+
+        $subtotal = $isEmpty ? 0 : (float) Cart::getSubTotal();
+        $percentage = session('coupon_percentage', 0);
+        $discount = ($subtotal * $percentage) / 100;
+        $total = $subtotal - $discount;
+
         return response()->json([
             'status' => 'success',
-            'message' => 'Item removed from cart.',
-            'totalQuantity' => Cart::getTotalQuantity(),
-            'subTotal' => (float) Cart::getSubTotal(),
-            'total' => (float) Cart::getTotal(),
+            'isEmpty' => $isEmpty,
+            'subTotal' => $subtotal,
+            'discount' => $discount,
+            'total' => $total,
         ]);
     }
 }
