@@ -14,6 +14,7 @@ use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\IndexController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\User\CartPageController;
+use App\Http\Controllers\User\CheckoutController;
 use App\Http\Controllers\User\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -188,7 +189,11 @@ Route::controller(CartController::class)->group(function (): void {
     Route::patch('/cart/update/{rowId}', 'updateCartQuantity')->name('cart.update');
     Route::post('/coupon-apply', 'applyCoupon')->name('coupon.apply');
     Route::delete('/coupon-remove', 'removeCoupon')->name('coupon.remove');
+});
+
+Route::controller(CheckoutController::class)->group(function () {
     Route::get('/checkout', 'checkoutCreate')->name('checkout.create');
+    Route::post('/checkout/store', 'checkoutStore')->name('checkout.store');
 });
 
 Route::middleware('auth')->group(function (): void {
