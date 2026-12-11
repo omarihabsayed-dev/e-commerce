@@ -18,20 +18,20 @@
                 <div class="box" style="padding: 20px; border: 1px solid #eee; background: #fff; margin-bottom: 20px;">
                     <h4>Shipping Address</h4>
                     <hr>
-                    <form id="checkoutForm" method="POST" action="">
+                    <form id="checkoutForm" method="POST" action="{{ route('checkout.store') }}">
                         @csrf
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Full Name</label>
+                                    <label>Full Name<span class="text-danger">*</span></label>
                                     <input type="text" name="name" class="form-control" value="{{ Auth::user()->name }}"
                                         required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Email</label>
+                                    <label>Email<span class="text-danger">*</span></label>
                                     <input type="email" name="email" class="form-control"
                                         value="{{ Auth::user()->email }}" required>
                                 </div>
@@ -41,7 +41,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Phone Number</label>
+                                    <label>Phone Number<span class="text-danger">*</span></label>
                                     <input type="text" name="phone" class="form-control" required>
                                 </div>
                             </div>
@@ -56,7 +56,7 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label>Governorate</label>
+                                    <label>Governorate<span class="text-danger">*</span></label>
                                     <select name="division_id" id="division_id" class="form-control" required>
                                         <option value="" disabled selected>Select Governorate</option>
                                         @foreach($divisions as $division)
@@ -67,7 +67,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label>City / Area</label>
+                                    <label>City / Area<span class="text-danger">*</span></label>
                                     <select name="district_id" id="district_id" class="form-control" required>
                                         <option value="" disabled selected>Select Governorate First</option>
                                     </select>
@@ -75,7 +75,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label>Neighborhood</label>
+                                    <label>Neighborhood<span class="text-danger">*</span></label>
                                     <select name="state_id" id="state_id" class="form-control" required>
                                         <option value="" disabled selected>Select City First</option>
                                     </select>
@@ -84,7 +84,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Street Address</label>
+                            <label>Street Address<span class="text-danger">*</span></label>
                             <textarea name="address" class="form-control" rows="3" required></textarea>
                         </div>
 

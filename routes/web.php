@@ -191,9 +191,11 @@ Route::controller(CartController::class)->group(function (): void {
     Route::delete('/coupon-remove', 'removeCoupon')->name('coupon.remove');
 });
 
-Route::controller(CheckoutController::class)->group(function () {
+Route::controller(CheckoutController::class)->group(function (): void {
     Route::get('/checkout', 'checkoutCreate')->name('checkout.create');
     Route::post('/checkout/store', 'checkoutStore')->name('checkout.store');
+    Route::get('/payment', 'paymentPage')->name('payment.page');
+
 });
 
 Route::middleware('auth')->group(function (): void {
