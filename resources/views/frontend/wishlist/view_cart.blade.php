@@ -110,7 +110,8 @@
                         </table>
 
                         <div class="mt-3">
-                            <a href="" class="btn btn-primary btn-block" style="width: 100%;">
+                            <a href="{{ route('checkout.create') }}" class="btn btn-primary btn-block"
+                                style="width: 100%;">
                                 PROCEED TO CHECKOUT
                             </a>
                         </div>

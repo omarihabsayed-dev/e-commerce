@@ -188,6 +188,7 @@ Route::controller(CartController::class)->group(function (): void {
     Route::patch('/cart/update/{rowId}', 'updateCartQuantity')->name('cart.update');
     Route::post('/coupon-apply', 'applyCoupon')->name('coupon.apply');
     Route::delete('/coupon-remove', 'removeCoupon')->name('coupon.remove');
+    Route::get('/checkout', 'checkoutCreate')->name('checkout.create');
 });
 
 Route::middleware('auth')->group(function (): void {
